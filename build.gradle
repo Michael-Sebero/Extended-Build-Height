@@ -1,0 +1,104 @@
+// Extended Build Height: `./gradlew build` produces the release jar (build/libs/extended-build-height-mc1.12.2-<version>.jar)
+// and a "-dev" jar with MCP names for development workspaces.
+
+plugins {
+    id 'com.gtnewhorizons.retrofuturagradle' version '2.0.4'
+}
+
+version = project.mod_version
+group = project.group
+base.archivesName = "extended-build-height-mc${project.minecraft_version}"
+
+// Compile against a real Java 8 class library, so a post-8 API call fails here instead of in-game.
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(8)
+    }
+}
+
+def corePlugin = 'com.michaelsebero.extendedbuildheight.core.EBHLoadingPlugin'
+
+minecraft {
+    mcVersion.set(project.minecraft_version)
+    username.set('Developer')
+    // The jar manifest names the coremod in production; a dev workspace runs from class folders and needs it spelled out.
+    extraRunJvmArguments.add("-Dfml.coreMods.load=${corePlugin}".toString())
+    // Apply every mixin at startup in dev runs, so a broken injection point fails immediately.
+    extraRunJvmArguments.add('-Dextendedbuildheight.audit=true')
+
+    // `./gradlew runClient -PselfTest=build`, then `-PselfTest=verify`: an end-to-end check in a throwaway world (see
+    // DevSelfTest). Embeddium Legacy's dev helper opens the world, so its -dev jar has to be in libs/.
+    if (project.hasProperty('selfTest')) {
+        extraRunJvmArguments.addAll([
+                "-Dextendedbuildheight.selfTest=${project.property('selfTest')}".toString(),
+                '-Dembeddiumlegacy.devAutoWorld=ebh-selftest',
+                '-Dembeddiumlegacy.devAutoWorld.ticks=0',
+                '-Dembeddiumlegacy.devAutoWorld.time=6000',
+        ])
+    }
+}
+
+repositories {
+    maven {
+        name = 'CleanroomMC Maven'
+        url = 'https://maven.cleanroommc.com'
+    }
+    maven {
+        name = 'SpongePowered Maven'
+        url = 'https://repo.spongepowered.org/maven'
+    }
+    mavenCentral()
+}
+
+dependencies {
+    // Same MixinBooter as Embeddium Legacy, so a pack only ever needs one.
+    def mixinBooter = modUtils.enableMixins("zone.rong:mixinbooter:${project.mixinbooter_version}", 'mixins.extendedbuildheight.refmap.json')
+    implementation(mixinBooter) {
+        transitive = false
+    }
+    annotationProcessor 'org.ow2.asm:asm-debug-all:5.2'
+    annotationProcessor 'com.google.guava:guava:32.1.2-jre'
+    annotationProcessor 'com.google.code.gson:gson:2.8.9'
+    annotationProcessor(mixinBooter) {
+        transitive = false
+    }
+
+    // Embeddium Legacy is a client-side runtime dependency only: nothing here compiles against it. Put its -dev jar in
+    // libs/ to have it in runClient.
+    runtimeOnly fileTree(dir: 'libs', include: ['*.jar'])
+
+    testImplementation platform('org.junit:junit-bom:5.13.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+}
+
+def coreModManifest = {
+    attributes 'FMLCorePlugin': corePlugin
+    attributes 'FMLCorePluginContainsFMLMod': true
+    attributes 'ForceLoadAsMod': true
+}
+
+jar {
+    manifest coreModManifest
+}
+
+processResources {
+    def props = [
+            mod_id         : project.mod_id,
+            mod_name       : project.mod_name,
+            mod_version    : project.mod_version,
+            mod_description: project.mod_description,
+            mod_authors    : project.mod_authors,
+            mod_url        : project.mod_url,
+            mc_version     : project.minecraft_version,
+    ]
+    inputs.properties(props)
+
+    filesMatching('mcmod.info') {
+        expand(props)
+    }
+}

@@ -1,0 +1,42 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.michaelsebero.extendedbuildheight.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "refmap": "mixins.extendedbuildheight.refmap.json",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixins": [
+    "common.MixinAnvilChunkLoader",
+    "common.MixinChunk",
+    "common.MixinChunkCache",
+    "common.MixinMinecraftServer",
+    "common.MixinPlayerChunkMapEntry",
+    "common.MixinSPacketChunkData",
+    "common.MixinWorld",
+    "common.MixinWorldProvider",
+    "common.MixinWorldServer",
+    "gameplay.MixinAreaCommands",
+    "gameplay.MixinBlockChorusFlower",
+    "gameplay.MixinBlockGrass",
+    "gameplay.MixinBlockLilyPad",
+    "gameplay.MixinBlockMushroom",
+    "gameplay.MixinBlockStaticLiquid",
+    "gameplay.MixinBlockVine",
+    "gameplay.MixinCommandBase",
+    "gameplay.MixinEntityFallingBlock",
+    "gameplay.MixinEntityPlayerMP",
+    "gameplay.MixinPlayerList",
+    "gameplay.MixinSpawnPlacement",
+    "gameplay.MixinSpreadPlayersPosition",
+    "gameplay.MixinTileEntityBeacon",
+    "gameplay.MixinTileEntityEndGateway"
+  ],
+  "client": [
+    "client.MixinChunkCacheClient",
+    "client.MixinChunkClient",
+    "client.MixinGuiOverlayDebug",
+    "client.MixinNetHandlerPlayClient"
+  ]
+}
