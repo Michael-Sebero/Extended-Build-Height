@@ -26,8 +26,9 @@ the column taller and changes nothing else.
   world. Code that hard-codes 256 keeps working below 256 and simply does not use the space above it.
 * **World generation is not touched.** Terrain is generated into vanilla's 256-high primer, so every generator, biome
   and structure mod produces exactly what it did before. The extra height is open sky. While a chunk is being
-  *populated*, `world.getHeight()` reports 256, so ore and structure generators that scale with it do not start
-  placing things in the sky. This is configurable.
+  *generated or populated*, `world.getHeight()` reports 256, so terrain generators that size their noise from it
+  (Modern Beta's, for example) and ore and structure generators that scale with it behave exactly as without this
+  mod. This is configurable.
 * **Saving** writes the sections at y<256 to the vanilla `Sections` list, exactly as vanilla would. Everything above
   goes to an `ExtendedBuildHeightSections` list next to it, written by vanilla's own per-section code, so mods that
   change that format (block-ID extenders) still apply. A world opened without the mod, or by an external tool, loads
@@ -72,7 +73,7 @@ the mod can still join servers without it and simply stays at 256.
 | Option | Default | |
 |---|---|---|
 | `buildHeight` | `512` | Height in blocks, 256–512, rounded up to a multiple of 16. Applies to every dimension. |
-| `vanillaHeightForWorldGen` | `true` | Report 256 from `world.getHeight()` while chunks are being populated. |
+| `vanillaHeightForWorldGen` | `true` | Report 256 from `world.getHeight()` while chunks are being generated and populated. |
 
 Lowering `buildHeight` later does not delete anything. Sections above the new limit stay in the save and are written
 back unchanged until the limit is raised again.

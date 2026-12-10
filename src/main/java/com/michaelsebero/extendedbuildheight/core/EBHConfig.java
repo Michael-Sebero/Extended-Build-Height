@@ -54,8 +54,8 @@ public final class EBHConfig {
                         + "Multiplayer clients use the server's value. Lowering it later does not delete anything: sections\n"
                         + "above the new limit stay in the save untouched until the limit is raised again.");
         boolean worldGen = cfg.getBoolean("vanillaHeightForWorldGen", Configuration.CATEGORY_GENERAL, true,
-                "While a chunk is being populated, report the vanilla height (256) from world.getHeight(), so ore and\n"
-                        + "structure generators that scale with it keep generating what they always did.");
+                "While a chunk is being generated or populated, report the vanilla height (256) from world.getHeight(),\n"
+                        + "so terrain, ore and structure generators that scale with it keep generating what they always did.");
         if (cfg.hasChanged()) {
             cfg.save();
         }

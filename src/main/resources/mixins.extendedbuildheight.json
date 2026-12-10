@@ -11,6 +11,7 @@
     "common.MixinAnvilChunkLoader",
     "common.MixinChunk",
     "common.MixinChunkCache",
+    "common.MixinChunkProviderServer",
     "common.MixinMinecraftServer",
     "common.MixinPlayerChunkMapEntry",
     "common.MixinSPacketChunkData",

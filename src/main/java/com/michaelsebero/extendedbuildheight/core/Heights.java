@@ -19,7 +19,10 @@ public final class Heights {
     private static final int SERVER_HEIGHT = EBHConfig.get().buildHeight();
     private static volatile int clientHeight = VANILLA_HEIGHT;
 
-    /** Population depth per thread. While above zero, {@code World#getHeight()} reports the vanilla height. */
+    /**
+     * World-generation depth per thread (chunk generation and population). While above zero,
+     * {@code World#getHeight()} reports the vanilla height.
+     */
     private static final ThreadLocal<int[]> POPULATING = ThreadLocal.withInitial(() -> new int[1]);
 
     private Heights() {
@@ -46,9 +49,9 @@ public final class Heights {
     }
 
     /**
-     * What {@code WorldProvider#getHeight()} reports. Identical to {@link #of(World)}, except that chunk population
-     * on the server sees the vanilla height when {@code vanillaHeightForWorldGen} is on, so ore and structure
-     * generators that scale with {@code world.getHeight()} keep generating exactly what they did before.
+     * What {@code WorldProvider#getHeight()} reports. Identical to {@link #of(World)}, except that chunk generation and
+     * population on the server see the vanilla height when {@code vanillaHeightForWorldGen} is on, so terrain, ore and
+     * structure generators that scale with {@code world.getHeight()} keep generating exactly what they did before.
      */
     public static int advertised(@Nullable World world) {
         if (world != null && !world.isRemote && POPULATING.get()[0] > 0 && EBHConfig.get().vanillaHeightForWorldGen()) {
